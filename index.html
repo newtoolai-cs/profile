@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TikTok Profile</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f0f0f0; display: flex; justify-content: center; padding: 20px; min-height: 100vh; }
+.phone { width: 360px; background: #fff; border-radius: 40px; border: 2px solid #ccc; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 8px 32px rgba(0,0,0,0.18); }
+.status-bar { display: flex; justify-content: space-between; align-items: center; padding: 12px 22px 4px; font-size: 13px; font-weight: 600; color: #111; flex-shrink: 0; }
+.screen { flex: 1; overflow: hidden; position: relative; height: 600px; }
+.page { display: none; position: absolute; inset: 0; background: #fff; flex-direction: column; }
+.page.active { display: flex; flex-direction: column; }
+
+/* Profile */
+.nav-top { display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; flex-shrink: 0; }
+.nav-icons { display: flex; align-items: center; gap: 14px; color: #111; }
+.profile-center { display: flex; flex-direction: column; align-items: center; padding: 0 16px 12px; flex-shrink: 0; }
+.avatar { width: 82px; height: 82px; border-radius: 50%; background: #8e7bb5; display: flex; align-items: center; justify-content: center; }
+.avatar-wrap { position: relative; margin-bottom: 8px; }
+.avatar-add { position: absolute; bottom: 2px; right: 2px; width: 24px; height: 24px; border-radius: 50%; background: #FE2C55; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 18px; font-weight: 700; line-height: 1; }
+.username-row { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
+.username { font-size: 17px; font-weight: 700; color: #111; }
+.handle { font-size: 13px; color: #888; margin-bottom: 10px; }
+.stats { display: flex; gap: 32px; margin-bottom: 10px; }
+.stat-num { font-size: 16px; font-weight: 700; color: #111; text-align: center; }
+.stat-label { font-size: 11px; color: #888; text-align: center; }
+.badge { background: #FE2C55; color: #fff; font-size: 10px; font-weight: 700; border-radius: 999px; padding: 1px 5px; margin-left: 3px; }
+.bio { font-size: 13px; color: #111; margin-bottom: 4px; }
+.studio-link { font-size: 12px; color: #888; display: flex; align-items: center; gap: 4px; }
+.profile-tabs { display: flex; border-bottom: 1px solid #eee; flex-shrink: 0; }
+.tab { flex: 1; display: flex; justify-content: center; align-items: center; padding: 10px 0; color: #aaa; font-size: 20px; cursor: pointer; }
+.tab.active { border-bottom: 2px solid #111; color: #111; }
+.empty-state { display: flex; flex-direction: column; align-items: center; padding: 48px 20px; gap: 14px; }
+.upload-btn { background: #FE2C55; color: #fff; border: none; border-radius: 4px; padding: 11px 32px; font-size: 15px; font-weight: 700; cursor: pointer; }
+
+/* Bottom nav */
+.bottom-nav { display: flex; border-top: 1px solid #eee; background: #fff; flex-shrink: 0; }
+.bnav-item { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 8px 0 10px; gap: 3px; font-size: 10px; color: #aaa; cursor: pointer; }
+.bnav-item.active { color: #111; font-weight: 600; }
+.bnav-plus { flex: 1; display: flex; align-items: center; justify-content: center; }
+.plus-btn { background: #FE2C55; color: #fff; border: none; border-radius: 10px; width: 50px; height: 36px; font-size: 26px; font-weight: 300; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+/* Side menu drawer */
+.menu-drawer { position: absolute; top: 0; right: 0; width: 82%; height: 100%; background: #fff; z-index: 20; transform: translateX(100%); transition: transform 0.28s ease; overflow-y: auto; box-shadow: -4px 0 20px rgba(0,0,0,0.12); }
+.menu-drawer.open { transform: translateX(0); }
+.menu-section-title { font-size: 12px; color: #aaa; padding: 14px 20px 5px; }
+.menu-row { display: flex; align-items: center; justify-content: space-between; padding: 15px 20px; cursor: pointer; border-bottom: 1px solid #f2f2f2; }
+.menu-row:active { background: #f9f9f9; }
+.menu-row-left { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 600; color: #111; }
+.red-dot { width: 8px; height: 8px; border-radius: 50%; background: #FE2C55; }
+
+/* Settings */
+.page-header { display: flex; align-items: center; padding: 14px 16px; gap: 12px; flex-shrink: 0; border-bottom: 1px solid #f2f2f2; }
+.back-btn { font-size: 24px; cursor: pointer; color: #111; line-height: 1; }
+.page-title { font-size: 19px; font-weight: 700; color: #111; }
+.sec-title { font-size: 12px; color: #aaa; padding: 14px 16px 5px; text-transform: uppercase; letter-spacing: 0.4px; }
+.s-row { display: flex; align-items: center; justify-content: space-between; padding: 15px 16px; border-bottom: 1px solid #f2f2f2; cursor: pointer; -webkit-tap-highlight-color: rgba(0,0,0,0.05); }
+.s-row:active { background: #f9f9f9; }
+.s-row-left { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 500; color: #111; }
+.earn-pill { background: #FE2C55; color: #fff; font-size: 10px; font-weight: 700; border-radius: 999px; padding: 2px 8px; margin-left: 6px; }
+.earn-row { background: #edf4ff; }
+.earn-row .s-row-left { color: #1a73e8; }
+
+/* Earning page */
+.earn-hero { background: #111827; padding: 30px 20px 26px; display: flex; flex-direction: column; align-items: center; gap: 10px; flex-shrink: 0; }
+.earn-coin { width: 64px; height: 64px; border-radius: 50%; background: #f4c430; display: flex; align-items: center; justify-content: center; margin-bottom: 4px; font-size: 34px; }
+.earn-hero-title { font-size: 20px; font-weight: 700; color: #fff; text-align: center; }
+.earn-hero-sub { font-size: 13px; color: rgba(255,255,255,0.6); text-align: center; line-height: 1.5; max-width: 260px; }
+.reqs-card { margin: 14px 14px 0; background: #f7f7f7; border-radius: 14px; padding: 16px; }
+.reqs-title { font-size: 13px; font-weight: 600; color: #111; margin-bottom: 12px; }
+.req-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.req-row:last-child { margin-bottom: 0; }
+.req-label { font-size: 12px; color: #666; flex: 1; }
+.req-ok { font-size: 11px; font-weight: 700; color: #16a34a; white-space: nowrap; }
+.req-no { font-size: 11px; font-weight: 700; color: #FE2C55; white-space: nowrap; }
+.how-section { padding: 16px 14px 0; }
+.how-title { font-size: 13px; font-weight: 600; color: #111; margin-bottom: 6px; }
+.how-step { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid #f0f0f0; }
+.step-num { width: 30px; height: 30px; border-radius: 50%; background: #edf4ff; color: #1a73e8; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+.step-title { font-size: 13px; font-weight: 600; color: #111; margin-bottom: 3px; }
+.step-desc { font-size: 12px; color: #888; line-height: 1.45; }
+.cta-area { margin: 18px 14px 24px; }
+.apply-btn { width: 100%; background: #d1d5db; color: #9ca3af; border: none; border-radius: 8px; padding: 14px; font-size: 15px; font-weight: 700; cursor: not-allowed; }
+.cta-note { font-size: 11px; color: #aaa; text-align: center; margin-top: 10px; line-height: 1.5; }
+.scroll-area { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <div class="status-bar">
+    <span>17:38</span>
+    <div style="display:flex;align-items:center;gap:6px;font-size:13px">
+      <i class="ti ti-wifi"></i>
+      <span style="font-size:11px;font-weight:600">45%</span>
+    </div>
+  </div>
+
+  <div class="screen">
+
+    <!-- PAGE: Profile -->
+    <div class="page active" id="p-profile">
+      <div class="nav-top">
+        <i class="ti ti-user-plus" style="font-size:24px;color:#111"></i>
+        <div class="nav-icons">
+          <div style="position:relative">
+            <div style="width:34px;height:34px;border-radius:50%;background:#f0f0f0;display:flex;align-items:center;justify-content:center;font-size:18px;">
+              <i class="ti ti-music"></i>
+            </div>
+            <div style="position:absolute;top:-3px;right:-3px;width:15px;height:15px;background:#FE2C55;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;color:#fff;font-weight:700">1</div>
+          </div>
+          <i class="ti ti-share" style="font-size:24px"></i>
+          <i class="ti ti-menu-2" style="font-size:24px;cursor:pointer" onclick="openMenu()"></i>
+        </div>
+      </div>
+
+      <div class="profile-center">
+        <div class="avatar-wrap">
+          <div class="avatar">
+            <i class="ti ti-user" style="font-size:40px;color:#fff"></i>
+          </div>
+          <div class="avatar-add">+</div>
+        </div>
+        <div class="username-row">
+          <span class="username">prokopoie_vika</span>
+          <i class="ti ti-chevron-down" style="font-size:16px"></i>
+          <div style="width:30px;height:30px;border-radius:6px;background:#f0f0f0;display:flex;align-items:center;justify-content:center;cursor:pointer">
+            <i class="ti ti-pencil" style="font-size:16px"></i>
+          </div>
+        </div>
+        <div class="handle">@prokopoie_vika</div>
+        <div class="stats">
+          <div><div class="stat-num">67</div><div class="stat-label">Following</div></div>
+          <div><div class="stat-num">34<span class="badge">+8</span></div><div class="stat-label">Followers</div></div>
+          <div><div class="stat-num">0</div><div class="stat-label">Likes</div></div>
+        </div>
+        <div class="bio">Instagram: @prokopoe.viktoria</div>
+        <div class="studio-link">
+          <i class="ti ti-star" style="font-size:13px;color:#FE2C55"></i> TikTok Studio
+        </div>
+      </div>
+
+      <div class="profile-tabs">
+        <div class="tab active"><i class="ti ti-layout-grid"></i></div>
+        <div class="tab"><i class="ti ti-lock"></i></div>
+        <div class="tab"><i class="ti ti-repeat"></i></div>
+        <div class="tab"><i class="ti ti-bookmark"></i></div>
+        <div class="tab"><i class="ti ti-heart"></i></div>
+      </div>
+
+      <div class="empty-state">
+        <i class="ti ti-photo" style="font-size:52px;color:#ccc"></i>
+        <div style="font-size:16px;font-weight:600;color:#111">Share a photo memory</div>
+        <button class="upload-btn">Upload</button>
+      </div>
+
+      <!-- Side menu drawer (lives inside profile page) -->
+      <div class="menu-drawer" id="side-menu">
+        <div style="padding:18px 20px 10px;display:flex;justify-content:flex-end">
+          <i class="ti ti-x" style="font-size:22px;cursor:pointer;color:#111" onclick="closeMenu()"></i>
+        </div>
+        <div class="menu-section-title">Resources</div>
+        <div class="menu-row">
+          <div class="menu-row-left"><i class="ti ti-wallet" style="font-size:22px"></i> Balance</div>
+          <div style="display:flex;align-items:center;gap:8px"><div class="red-dot"></div><i class="ti ti-chevron-right" style="font-size:16px;color:#aaa"></i></div>
+        </div>
+        <div class="menu-section-title">Personal tools</div>
+        <div class="menu-row">
+          <div class="menu-row-left"><i class="ti ti-clock" style="font-size:22px"></i> Activity center</div>
+          <i class="ti ti-chevron-right" style="font-size:16px;color:#aaa"></i>
+        </div>
+        <div class="menu-row">
+          <div class="menu-row-left"><i class="ti ti-cloud-download" style="font-size:22px"></i> Offline videos</div>
+          <i class="ti ti-chevron-right" style="font-size:16px;color:#aaa"></i>
+        </div>
+        <div class="menu-row">
+          <div class="menu-row-left"><i class="ti ti-qrcode" style="font-size:22px"></i> Your QR code</div>
+          <i class="ti ti-chevron-right" style="font-size:16px;color:#aaa"></i>
+        </div>
+        <div class="menu-section-title">Creator & business tools</div>
+        <div class="menu-row">
+          <div class="menu-row-left"><i class="ti ti-star" style="font-size:22px;color:#FE2C55"></i> TikTok Studio</div>
+          <i class="ti ti-chevron-right" style="font-size:16px;color:#aaa"></i>
+        </div>
+        <div class="menu-row" onclick="nav('p-settings')">
+          <div class="menu-row-left"><i class="ti ti-settings" style="font-size:22px"></i> Settings & privacy</div>
+          <i class="ti ti-chevron-right" style="font-size:16px;color:#aaa"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: Settings -->
+    <div class="page" id="p-settings">
+      <div class="page-header">
+        <span class="back-btn" onclick="back()"><i class="ti ti-arrow-left"></i></span>
+        <span class="page-title">Settings & privacy</span>
+      </div>
+      <div class="scroll-area">
+        <div class="sec-title">Activity</div>
+        <div class="s-row"><div class="s-row-left"><i class="ti ti-file-text" style="font-size:22px"></i> Manage posts</div><i class="ti ti-chevron-right" style="font-size:16px;color:#aaa"></i></div>
+        <div class="s-row"><div class="s-row-left"><i class="ti ti-video" style="font-size:22px"></i> Content settings</div><i class="ti ti-chevron-right" style="font-size:16px;color:#aaa"></i></div>
+        <div class="s-row"><div class="s-row-left"><i class="ti ti-live-photo" style="font-size:22px"></i> LIVE</div><i class="ti ti-chevron-right" style="font-size:16px;color:#aaa"></i></div>
+        <div class="s-row"><div class="s-row-left"><i class="ti ti-bell" style="font-size:22px"></i> Notifications</div><i class="ti ti-chevron-right" style="font-size:16px;color:#aaa"></i></div>
+        <div class="s-row"><div class="s-row-left"><i class="ti ti-hourglass" style="font-size:22px"></i> Screen time & wellbeing</div><div style="display:flex;align-items:center;gap:8px"><div class="red-dot"></div><i class="ti ti-chevron-right" style="font-size:16px;color:#aaa"></i></div></div>
+        <div class="s-row"><div class="s-row-left"><i class="ti ti-users" style="font-size:22px"></i> Family pairing</div><i class="ti ti-chevron-right" style="font-size:16px;color:#aaa"></i></div>
+        <div class="sec-title">Account</div>
+        <div class="s-row"><div class="s-row-left"><i class="ti ti-user" style="font-size:22px"></i> Account</div><i class="ti ti-chevron-right" style="font-size:16px;color:#aaa"></i></div>
+        <div class="s-row"><div class="s-row-left"><i class="ti ti-shield" style="font-size:22px"></i> Security & permissions</div><i class="ti ti-chevron-right" style="font-size:16px;color:#aaa"></i></div>
+        <div class="s-row"><div class="s-row-left"><i class="ti ti-share" style="font-size:22px"></i> Share profile</div><i class="ti ti-chevron-right" style="font-size:16px;color:#aaa"></i></div>
+        <div class="sec-title">Visibility</div>
+        <div class="s-row"><div class="s-row-left"><i class="ti ti-lock" style="font-size:22px"></i> Private account</div><i class="ti ti-chevron-right" style="font-size:16px;color:#aaa"></i></div>
+        <div class="s-row"><div class="s-row-left"><i class="ti ti-ban" style="font-size:22px"></i> Blocked accounts</div><i class="ti ti-chevron-right" style="font-size:16px;color:#aaa"></i></div>
+        <div class="sec-title">Monetization</div>
+        <div class="s-row earn-row" onclick="nav('p-earning')">
+          <div class="s-row-left" style="color:#1a73e8">
+            <i class="ti ti-currency-dollar" style="font-size:22px"></i>
+            Enable earning
+            <span class="earn-pill">New</span>
+          </div>
+          <i class="ti ti-chevron-right" style="font-size:16px;color:#1a73e8"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: Enable Earning -->
+    <div class="page" id="p-earning">
+      <div class="page-header">
+        <span class="back-btn" onclick="back()"><i class="ti ti-arrow-left"></i></span>
+        <span class="page-title">Enable earning</span>
+      </div>
+      <div class="scroll-area">
+        <div class="earn-hero">
+          <div class="earn-coin">
+            <i class="ti ti-currency-dollar" style="font-size:32px;color:#92400e"></i>
+          </div>
+          <div class="earn-hero-title">Start earning on TikTok</div>
+          <div class="earn-hero-sub">Turn your creativity into income. Meet the requirements below to activate monetization.</div>
+        </div>
+
+        <div class="reqs-card">
+          <div class="reqs-title">Eligibility requirements</div>
+          <div class="req-row"><i class="ti ti-users" style="font-size:18px;color:#aaa"></i><span class="req-label">1,000+ followers</span><span class="req-no">✗ 34 / 1,000</span></div>
+          <div class="req-row"><i class="ti ti-eye" style="font-size:18px;color:#aaa"></i><span class="req-label">10,000 views in last 30 days</span><span class="req-no">✗ Not met</span></div>
+          <div class="req-row"><i class="ti ti-calendar" style="font-size:18px;color:#aaa"></i><span class="req-label">Account age 30+ days</span><span class="req-ok">✓ Met</span></div>
+          <div class="req-row"><i class="ti ti-map-pin" style="font-size:18px;color:#aaa"></i><span class="req-label">Eligible country</span><span class="req-ok">✓ Met</span></div>
+          <div class="req-row"><i class="ti ti-user-check" style="font-size:18px;color:#aaa"></i><span class="req-label">Age 18+</span><span class="req-ok">✓ Met</span></div>
+        </div>
+
+        <div class="how-section">
+          <div class="how-title">How it works</div>
+          <div class="how-step">
+            <div class="step-num">1</div>
+            <div><div class="step-title">Meet the requirements</div><div class="step-desc">Grow your followers and video views to unlock eligibility.</div></div>
+          </div>
+          <div class="how-step">
+            <div class="step-num">2</div>
+            <div><div class="step-title">Apply & get approved</div><div class="step-desc">Submit your application — TikTok reviews it within 3 business days.</div></div>
+          </div>
+          <div class="how-step">
+            <div class="step-num">3</div>
+            <div><div class="step-title">Start earning</div><div class="step-desc">Earn from the Creator Fund, LIVE gifts, and brand partnerships.</div></div>
+          </div>
+        </div>
+
+        <div class="cta-area">
+          <button class="apply-btn" disabled>Apply now — requirements not met</button>
+          <div class="cta-note">You'll be notified once you're eligible. Keep creating!</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end screen -->
+
+  <div class="bottom-nav">
+    <div class="bnav-item"><i class="ti ti-home" style="font-size:24px"></i> Home</div>
+    <div class="bnav-item"><i class="ti ti-compass" style="font-size:24px"></i> Explore</div>
+    <div class="bnav-plus"><button class="plus-btn">+</button></div>
+    <div class="bnav-item" style="position:relative">
+      <div style="position:relative;display:inline-block">
+        <i class="ti ti-message-circle" style="font-size:24px"></i>
+        <div style="position:absolute;top:-4px;right:-8px;width:15px;height:15px;background:#FE2C55;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;color:#fff;font-weight:700">3</div>
+      </div>
+      Inbox
+    </div>
+    <div class="bnav-item active"><i class="ti ti-user" style="font-size:24px"></i> Profile</div>
+  </div>
+</div>
+
+<script>
+var stack = [];
+
+function show(id) {
+  document.querySelectorAll('.page').forEach(function(p) {
+    p.classList.remove('active');
+  });
+  document.getElementById(id).classList.add('active');
+}
+
+function nav(id) {
+  closeMenu();
+  var current = document.querySelector('.page.active');
+  if (current) stack.push(current.id);
+  show(id);
+}
+
+function back() {
+  if (stack.length > 0) {
+    show(stack.pop());
+  }
+}
+
+function openMenu() {
+  document.getElementById('side-menu').classList.add('open');
+}
+
+function closeMenu() {
+  document.getElementById('side-menu').classList.remove('open');
+}
+</script>
+</body>
+</html>
